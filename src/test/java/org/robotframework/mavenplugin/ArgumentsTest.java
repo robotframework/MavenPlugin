@@ -2,12 +2,14 @@ package org.robotframework.mavenplugin;
 
 import java.io.File;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class ArgumentsTest
-        extends TestCase {
+public class ArgumentsTest {
 
+    @Test
     public void testNONEFilePathParsing() {
         Arguments args = new Arguments();
         args.addFileToArguments(new File(new File("NONE").getAbsolutePath()), "-l");

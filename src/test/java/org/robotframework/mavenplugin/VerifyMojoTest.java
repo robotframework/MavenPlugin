@@ -1,72 +1,85 @@
 package org.robotframework.mavenplugin;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsString;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-
+import org.apache.maven.api.plugin.testing.InjectMojo;
+import org.apache.maven.api.plugin.testing.MojoTest;
+import org.apache.maven.plugin.Mojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugin.testing.AbstractMojoTestCase;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+
+import static org.apache.maven.api.plugin.testing.MojoExtension.getTestFile;
+import static org.apache.maven.api.plugin.testing.MojoExtension.getVariableValueFromObject;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class VerifyMojoTest
-        extends AbstractMojoTestCase {
+@MojoTest
+public class VerifyMojoTest {
 
-    public void setup()
+    @BeforeAll
+    public static void setup()
             throws Exception {
-        super.setUp();
         File outputDirectory = getTestFile("target/robotframework-report");
         outputDirectory.delete();
     }
 
-    public void testReportSuccess()
+    @Test
+    @InjectMojo(
+            goal = "verify",
+            pom = "src/test/resources/pom-success.xml"
+    )
+    public void testReportSuccess(VerifyMojo mojo)
             throws Exception {
-        File pom = getTestFile("src/test/resources/pom-success.xml");
-        String xunitResult = "/xunitresults/TEST-robot-success.xml";
-        executeVerifyMojo(pom, xunitResult);
-
+        executeVerifyMojo(mojo, "/xunitresults/TEST-robot-success.xml");
     }
 
-    public void testReportFgailure()
+    @Test
+    @InjectMojo(
+            goal = "verify",
+            pom = "src/test/resources/pom-fail.xml"
+    )
+    public void testReportFailure(VerifyMojo mojo)
             throws Exception {
-        File pom = getTestFile("src/test/resources/pom-fail.xml");
-        String xunitResult = "/xunitresults/TEST-robot-fail.xml";
         try {
-            executeVerifyMojo(pom, xunitResult);
+            executeVerifyMojo(mojo, "/xunitresults/TEST-robot-fail.xml");
             fail("MojoFailureException expected");
         } catch (MojoFailureException ex) {
             assertThat(ex.getMessage(), containsString("failure"));
         }
     }
 
-    public void testReportError()
+    @Test
+    @InjectMojo(
+            goal = "verify",
+            pom = "src/test/resources/pom-error.xml"
+    )
+    public void testReportError(VerifyMojo mojo)
             throws Exception {
-        File pom = getTestFile("src/test/resources/pom-error.xml");
-        String xunitResult = "/xunitresults/TEST-nothing-here.xml";
         try {
-            executeVerifyMojo(pom, xunitResult);
+            executeVerifyMojo(mojo, "/xunitresults/TEST-nothing-here.xml");
             fail("MojoFailureException expected");
         } catch (MojoFailureException ex) {
             assertThat(ex.getMessage(), containsString("There are acceptance test failures"));
         }
     }
 
-    private void executeVerifyMojo(File pom, String xunitResult)
+    private void executeVerifyMojo(VerifyMojo mojo, String xunitResult)
             throws MojoExecutionException, MojoFailureException {
-        VerifyMojo mojo;
+
         try {
-            mojo = (VerifyMojo) lookupMojo("verify", pom);
+            File xunitFile =
+                    getVariableValueFromObject(mojo, "xunitFile");
 
-            File xunitFile = (File) getVariableValueFromObject(mojo, "xunitFile");
-            File outputDirectory = (File) getVariableValueFromObject(mojo, "outputDirectory");
+            File outputDirectory =
+                    getVariableValueFromObject(mojo, "outputDirectory");
 
-            // copy from resources:
-            InputStream resultFileInputStream = this.getClass().getResourceAsStream(xunitResult);
+            InputStream resultFileInputStream =
+                    this.getClass().getResourceAsStream(xunitResult);
+
             copyXunitReport(resultFileInputStream, outputDirectory, xunitFile);
         } catch (Exception ex) {
             throw new RuntimeException("failed to prepare mojo execution", ex);

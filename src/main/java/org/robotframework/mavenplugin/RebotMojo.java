@@ -71,7 +71,6 @@ public class RebotMojo
         generatedArguments.addFlagToArguments(merge, "--merge");
         generatedArguments.addFileToArguments(xunitFile, "-x");
         generatedArguments.addNonEmptyStringToArguments(logLevel, "-L");
-        generatedArguments.addFlagToArguments(true, "--xunitskipnoncritical");
         generatedArguments.addFlagToArguments(rpa, "--rpa");
         generatedArguments.addListToArguments(removeKeywords, "--removekeywords");
         generatedArguments.addListToArguments(flattenKeywords, "--flattenkeywords");

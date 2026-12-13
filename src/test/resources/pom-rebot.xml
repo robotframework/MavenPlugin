@@ -16,12 +16,9 @@
         <artifactId>robotframework-maven-plugin</artifactId>
         <configuration>
           <outputDirectory>target/robotframework-reports/rebot</outputDirectory>
-          <xunitFile>TEST-robot-success.xml</xunitFile>
+          <xunitFile>target/robotframework-reports/rebot/TEST-robot-success.xml</xunitFile>
         </configuration>
       </plugin>
     </plugins>
   </build>
 </project>
-
-
-

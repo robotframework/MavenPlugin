@@ -2,9 +2,7 @@ package org.robotframework.mavenplugin;
 
 import java.io.IOException;
 
-import org.apache.commons.lang3.ArrayUtils;
-
-public class PythonRunner{
+public class PythonRunner {
     public static void run(String[] commandWithRunArguments) {
         try {
             exec(commandWithRunArguments);
@@ -15,7 +13,10 @@ public class PythonRunner{
 
     public static int exec(String command, String[] runArguments) throws IOException,
     InterruptedException {
-        return exec(ArrayUtils.insert(0, runArguments, command));
+        String[] combined = new String[1 + runArguments.length];
+        combined[0] = command;
+        System.arraycopy(runArguments, 0, combined, 1, runArguments.length);
+        return exec(combined);
     }
 
     public static int exec(String[] commandWithRunArguments) throws IOException,

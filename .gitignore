@@ -12,3 +12,4 @@ docs/_build
 .project
 .factorypath
 .vscode
+node_modules

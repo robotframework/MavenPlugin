@@ -1,25 +1,22 @@
 package org.robotframework.mavenplugin.harvesters;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import org.apache.commons.io.FileUtils;
+import org.junit.jupiter.api.*;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
-
-import org.apache.commons.io.FileUtils;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SourceFileNameHarvesterTest {
 
     public volatile File workingDirectory = new File(new File(System.getProperty("user.dir")),
             SourceFileNameHarvesterTest.class.getCanonicalName());
 
-    @Before
+    @BeforeEach
     public void setup() throws IOException {
         if (workingDirectory.isDirectory()) { 
             FileUtils.deleteDirectory(workingDirectory);
@@ -31,7 +28,7 @@ public class SourceFileNameHarvesterTest {
         }
     }
 
-    @After
+    @AfterEach
     public void teardown() throws IOException {
         if (workingDirectory.isDirectory()) {
             FileUtils.deleteDirectory(workingDirectory);
