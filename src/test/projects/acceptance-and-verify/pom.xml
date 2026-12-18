@@ -36,6 +36,7 @@
 					<libdoc>
 						<libraryOrResourceFile>src/test/robotframework/acceptance/lib.py</libraryOrResourceFile>
 						<outputFile>JustForIT.html</outputFile>
+						<outputDirectory>target/robotframework/libdoc</outputDirectory>
 					</libdoc>
 					<console>dotted</console>
 				</configuration>

@@ -311,7 +311,6 @@ public class AcceptanceTestMojo extends AbstractMojoWithLoadedClasspath {
             xunitFile = new File("TEST-" + testCasesFolderName.replace(' ', '_') + ".xml");
         }
         generatedArguments.addFileToArguments(xunitFile, "-x");
-        generatedArguments.addFlagToArguments(true, "--xunitskipnoncritical");
         if (rerunFailed)
             generatedArguments.addFileToArguments(output, "--rerunfailed");
         generatedArguments.addFileToArguments(output, "-o");

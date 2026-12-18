@@ -1,2 +1,2 @@
 def example(hello):
-    print hello
+    print(hello)

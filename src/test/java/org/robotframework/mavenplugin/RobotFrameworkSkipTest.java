@@ -1,66 +1,99 @@
 package org.robotframework.mavenplugin;
 
-import java.io.File;
-
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
-import org.powermock.reflect.Whitebox;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.robotframework.RobotFramework;
 
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(RobotFramework.class)
+import java.io.File;
+import java.lang.reflect.Field;
+
+import static org.mockito.Mockito.mockStatic;
+
+
 public class RobotFrameworkSkipTest {
 
+    private MockedStatic<RobotFramework> robotFrameworkMock;
     private RobotFrameworkMojo robotFrameworkMojo;
 
-    @Before
+    @BeforeEach
     public void setUp() {
-        PowerMockito.mockStatic(RobotFramework.class);
+        robotFrameworkMock = mockStatic(RobotFramework.class);
         robotFrameworkMojo = new RobotFrameworkMojo();
+    }
+
+    @AfterEach
+    void teardown() {
+        if (robotFrameworkMock != null) {
+            robotFrameworkMock.close();
+        }
     }
 
     @Test
     public void testSkipTests()
             throws MojoExecutionException, MojoFailureException {
-        Whitebox.setInternalState(robotFrameworkMojo, "skipTests", true);
+        setField(robotFrameworkMojo, "skipTests", true);
         robotFrameworkMojo.execute();
+        robotFrameworkMock.verifyNoInteractions();
     }
 
     @Test
     public void testSkip()
             throws MojoExecutionException, MojoFailureException {
-        Whitebox.setInternalState(robotFrameworkMojo, "skip", true);
+        setField(robotFrameworkMojo, "skip", true);
         robotFrameworkMojo.execute();
     }
 
     @Test
     public void testSkipATs()
             throws MojoExecutionException, MojoFailureException {
-        Whitebox.setInternalState(robotFrameworkMojo, "skipATs", true);
+        setField(robotFrameworkMojo, "skipATs", true);
         robotFrameworkMojo.execute();
+        robotFrameworkMock.verifyNoInteractions();
     }
 
     @Test
     public void testSkipITs()
             throws MojoExecutionException, MojoFailureException {
-        Whitebox.setInternalState(robotFrameworkMojo, "skipITs", true);
+        setField(robotFrameworkMojo, "skipITs", true);
         robotFrameworkMojo.execute();
+        robotFrameworkMock.verifyNoInteractions();
     }
 
     @Test
     public void testDontSkip()
             throws MojoExecutionException, MojoFailureException {
         String testsFolder = "tests";
-        Whitebox.setInternalState(robotFrameworkMojo, "testCasesDirectory", new File(testsFolder));
+        setField(robotFrameworkMojo, "testCasesDirectory", new File(testsFolder));
         robotFrameworkMojo.execute();
 
-        PowerMockito.verifyStatic(RobotFramework.class);
-        RobotFramework.run(new String[]{"-x", "TEST-tests.xml", "--xunitskipnoncritical", testsFolder});
+        String[] expectedArgs = new String[]{"-x", "TEST-tests.xml", testsFolder};
+        robotFrameworkMock.verify(() -> RobotFramework.run(expectedArgs));
+    }
+
+    /**
+     * Reflect helper, used to substitute powermock's reflection natively
+     * @param target the object
+     * @param fieldName the field for reflection
+     * @param value the value to be set
+     */
+    private static void setField(Object target, String fieldName, Object value) {
+        Class<?> current = target.getClass();
+        while (current != null) {
+            try {
+                Field field = current.getDeclaredField(fieldName);
+                field.setAccessible(true);
+                field.set(target, value);
+                return;
+            } catch (NoSuchFieldException ignored) {
+                current = current.getSuperclass();
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException("Failed to set field '" + fieldName + "'", e);
+            }
+        }
+        throw new IllegalArgumentException("Field '" + fieldName + "' not found on " + target.getClass().getName());
     }
 }
